@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Saídas de Produtos</h2>
+    <a href="{{ url_for('nova_saida') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Nova Saída
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Setor</th>
+                        <th>Data</th>
+                        <th>Usuário</th>
+                        <th>Itens</th>
+                        <th>Observação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for saida in saidas %}
+                    <tr>
+                        <td>{{ saida.id }}</td>
+                        <td>{{ saida.setor }}</td>
+                        <td>{{ saida.data_saida.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>{{ saida.usuario.nome if saida.usuario else 'Desconhecido' }}</td>
+                        <td>{{ saida.itens|length }}</td>
+                        <td>{{ saida.observacao or '-' }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('editar_saida', id=saida.id) }}" class="btn btn-warning" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{{ url_for('gerar_pdf_saida', id=saida.id) }}" class="btn btn-info" title="PDF">
+                                    <i class="bi bi-file-pdf"></i>
+                                </a>
+                                <button class="btn btn-danger" onclick="excluirSaida({{ saida.id }})" title="Excluir">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">Nenhuma saída registrada</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function excluirSaida(id) {
+    if (confirm('⚠️ Tem certeza que deseja excluir esta saída? Esta ação é irreversível e será registrada no log.')) {
+        window.location.href = `/saidas/excluir/${id}`;
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="bi bi-person-circle"></i> Meu Perfil
+</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Dados Pessoais</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Nome</label>
+                        <input type="text" class="form-control" name="nome" value="{{ usuario.nome }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" value="{{ usuario.email }}" disabled>
+                        <small class="text-muted">O email não pode ser alterado.</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tipo</label>
+                        <input type="text" class="form-control" value="{{ usuario.tipo|capitalize }}" disabled>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Atualizar Perfil
+                    </button>
+                    <a href="{{ url_for('configuracoes') }}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Voltar
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Alterar Senha</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Senha Atual *</label>
+                        <input type="password" class="form-control" name="senha_atual" 
+                               placeholder="Digite sua senha atual" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nova Senha *</label>
+                        <input type="password" class="form-control" name="nova_senha" 
+                               placeholder="Nova senha (mínimo 6 caracteres)" minlength="6" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Confirmar Nova Senha *</label>
+                        <input type="password" class="form-control" name="confirmar_senha" 
+                               placeholder="Confirme a nova senha" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-key"></i> Alterar Senha
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Informações do Sistema</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Usuário desde:</strong> {{ usuario.created_at.strftime('%d/%m/%Y %H:%M') if usuario.created_at else 'Não disponível' }}</p>
+                <p><strong>Último login:</strong> {{ usuario.last_login.strftime('%d/%m/%Y %H:%M') if usuario.last_login else 'Primeiro acesso' }}</p>
+                <p><strong>ID do usuário:</strong> {{ usuario.id }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Validação de confirmação de senha
+document.querySelector('form').addEventListener('submit', function(e) {
+    const novaSenha = document.querySelector('input[name="nova_senha"]');
+    const confirmarSenha = document.querySelector('input[name="confirmar_senha"]');
+    
+    if (novaSenha.value && confirmarSenha.value && novaSenha.value !== confirmarSenha.value) {
+        e.preventDefault();
+        alert('As senhas não coincidem. Por favor, verifique.');
+        confirmarSenha.focus();
+    }
+});
+</script>
+{% endblock %}

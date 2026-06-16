@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>{% if produto %}Editar{% else %}Novo{% endif %} Produto</h2>
+</div>
+
+<form method="POST">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="nome" class="form-label">Nome *</label>
+                <input type="text" class="form-control" id="nome" name="nome" required 
+                       value="{{ produto.nome if produto else '' }}">
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="codigo_barras" class="form-label">Código de Barras</label>
+                <input type="text" class="form-control" id="codigo_barras" name="codigo_barras"
+                       value="{{ produto.codigo_barras if produto else '' }}">
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="mb-3">
+                <label for="descricao" class="form-label">Descrição</label>
+                <textarea class="form-control" id="descricao" name="descricao" rows="3">{{ produto.descricao if produto else '' }}</textarea>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label for="categoria" class="form-label">Categoria</label>
+                <input type="text" class="form-control" id="categoria" name="categoria"
+                       value="{{ produto.categoria if produto else '' }}">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label for="estoque_atual" class="form-label">Estoque Atual</label>
+                <input type="number" class="form-control" id="estoque_atual" name="estoque_atual"
+                       value="{{ produto.estoque_atual if produto else 0 }}" min="0">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label for="estoque_minimo" class="form-label">Estoque Mínimo</label>
+                <input type="number" class="form-control" id="estoque_minimo" name="estoque_minimo"
+                       value="{{ produto.estoque_minimo if produto else 0 }}" min="0">
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="mb-3">
+                <label for="valor_unitario" class="form-label">Valor Unitário (R$)</label>
+                <input type="number" step="0.01" class="form-control" id="valor_unitario" name="valor_unitario"
+                       value="{{ produto.valor_unitario if produto else 0 }}" min="0">
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> Salvar
+        </button>
+        <a href="{{ url_for('listar_produtos') }}" class="btn btn-secondary">
+            <i class="bi bi-x-lg"></i> Cancelar
+        </a>
+    </div>
+</form>
+{% endblock %}

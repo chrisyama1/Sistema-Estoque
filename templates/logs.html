@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="bi bi-clipboard-check"></i> 
+        Logs de Auditoria
+        {% if entidade %}
+            <small class="text-muted">- {{ entidade }} #{{ entidade_id }}</small>
+        {% endif %}
+    </h2>
+    <div>
+        <a href="{{ url_for('visualizar_logs') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Voltar
+        </a>
+        <button class="btn btn-success" onclick="window.print()">
+            <i class="bi bi-printer"></i> Imprimir
+        </button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-md-3">
+                <strong>Total de registros:</strong> {{ logs|length }}
+            </div>
+            <div class="col-md-9 text-end">
+                <input type="text" class="form-control form-control-sm d-inline-block w-50" 
+                       id="filtroLogs" placeholder="Filtrar logs..." onkeyup="filtrarLogs()">
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover" id="tabelaLogs">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Data/Hora</th>
+                        <th>Usuário</th>
+                        <th>Ação</th>
+                        <th>Entidade</th>
+                        <th>ID Entidade</th>
+                        <th>IP</th>
+                        <th>Detalhes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.id }}</td>
+                        <td>{{ log.data_hora.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                        <td>
+                            <strong>{{ log.usuario_nome }}</strong>
+                            <br><small class="text-muted">ID: {{ log.usuario_id }}</small>
+                        </td>
+                        <td>
+                            {% if log.acao == 'CREATE' %}
+                                <span class="badge bg-success">CRIADO</span>
+                            {% elif log.acao == 'UPDATE' %}
+                                <span class="badge bg-warning">ALTERADO</span>
+                            {% elif log.acao == 'DELETE' %}
+                                <span class="badge bg-danger">EXCLUÍDO</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ log.acao }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ log.entidade }}</span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('logs_por_entidade', entidade=log.entidade, id=log.entidade_id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                #{{ log.entidade_id }}
+                            </a>
+                        </td>
+                        <td>
+                            <small>{{ log.ip_origem or '-' }}</small>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="verDetalhes({{ log.id }})">
+                                <i class="bi bi-eye"></i> Ver
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">Nenhum log registrado</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para ver detalhes do log -->
+<div class="modal fade" id="modalDetalhesLog" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-file-text"></i> Detalhes do Log #<span id="logId"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="detalhesLog">
+                    <p class="text-muted">Carregando...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Função para filtrar logs
+function filtrarLogs() {
+    const filtro = document.getElementById('filtroLogs').value.toLowerCase();
+    const rows = document.querySelectorAll('#tabelaLogs tbody tr');
+    
+    rows.forEach(row => {
+        const texto = row.textContent.toLowerCase();
+        row.style.display = texto.includes(filtro) ? '' : 'none';
+    });
+}
+
+// Função para ver detalhes do log
+function verDetalhes(logId) {
+    const modal = new bootstrap.Modal(document.getElementById('modalDetalhesLog'));
+    
+    // Buscar dados do log
+    fetch(`/logs/detalhes/${logId}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('logId').textContent = logId;
+            document.getElementById('detalhesLog').innerHTML = formatarDetalhes(data);
+        })
+        .catch(error => {
+            document.getElementById('detalhesLog').innerHTML = `
+                <div class="alert alert-danger">
+                    Erro ao carregar detalhes: ${error.message}
+                </div>
+            `;
+        });
+    
+    modal.show();
+}
+
+// Função para formatar os detalhes
+function formatarDetalhes(data) {
+    let html = `
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Usuário:</strong> ${data.usuario_nome}</p>
+                <p><strong>Email:</strong> ${data.usuario_email || '-'}</p>
+                <p><strong>Ação:</strong> ${data.acao}</p>
+                <p><strong>Entidade:</strong> ${data.entidade}</p>
+                <p><strong>ID Entidade:</strong> ${data.entidade_id}</p>
+                <p><strong>Data/Hora:</strong> ${data.data_hora}</p>
+                <p><strong>IP de Origem:</strong> ${data.ip_origem || '-'}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>User-Agent:</strong> <small>${data.user_agent || '-'}</small></p>
+            </div>
+        </div>
+    `;
+    
+    // Dados anteriores
+    if (data.dados_anteriores && data.dados_anteriores !== 'null') {
+        html += `
+            <h6 class="mt-3 text-danger">Dados Anteriores</h6>
+            <pre class="bg-light p-2 rounded" style="max-height:200px;overflow:auto;">${JSON.stringify(JSON.parse(data.dados_anteriores), null, 2)}</pre>
+        `;
+    }
+    
+    // Dados novos
+    if (data.dados_novos && data.dados_novos !== 'null') {
+        html += `
+            <h6 class="mt-3 text-success">Dados Novos</h6>
+            <pre class="bg-light p-2 rounded" style="max-height:200px;overflow:auto;">${JSON.stringify(JSON.parse(data.dados_novos), null, 2)}</pre>
+        `;
+    }
+    
+    return html;
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Relatório de Estoque</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; padding: 40px; }
+        .header { text-align: center; border-bottom: 2px solid #2c3e50; padding-bottom: 20px; margin-bottom: 30px; }
+        .header h1 { color: #2c3e50; font-size: 24px; }
+        .header p { color: #7f8c8d; margin-top: 5px; }
+        
+        .resumo { display: flex; justify-content: space-around; margin-bottom: 30px; }
+        .resumo-item { text-align: center; padding: 15px 30px; background: #ecf0f1; border-radius: 8px; }
+        .resumo-item .numero { font-size: 24px; font-weight: bold; color: #2c3e50; }
+        .resumo-item .label { font-size: 12px; color: #7f8c8d; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 13px; }
+        th { background: #34495e; color: white; padding: 10px; text-align: left; }
+        td { padding: 8px 10px; border-bottom: 1px solid #ddd; }
+        .status-baixo { color: #e74c3c; font-weight: bold; }
+        .status-atencao { color: #f39c12; font-weight: bold; }
+        .status-ok { color: #27ae60; font-weight: bold; }
+        .total-row td { font-weight: bold; background: #ecf0f1; }
+        
+        .rodape { margin-top: 40px; text-align: center; color: #7f8c8d; font-size: 11px; border-top: 1px solid #ddd; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>RELATÓRIO DE ESTOQUE</h1>
+        <p>Gerado em: {{ data_geracao }}</p>
+    </div>
+    
+    <div class="resumo">
+        <div class="resumo-item">
+            <div class="numero">{{ total_produtos }}</div>
+            <div class="label">Total de Produtos</div>
+        </div>
+        <div class="resumo-item">
+            <div class="numero">R$ {{ "%.2f"|format(valor_total_estoque) }}</div>
+            <div class="label">Valor Total em Estoque</div>
+        </div>
+        <div class="resumo-item">
+            <div class="numero">{{ produtos_baixos }}</div>
+            <div class="label">Produtos com Estoque Baixo</div>
+        </div>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th>Estoque Atual</th>
+                <th>Estoque Mínimo</th>
+                <th>Valor Unitário</th>
+                <th>Valor Total</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for produto in produtos %}
+            <tr>
+                <td>{{ produto.id }}</td>
+                <td>{{ produto.nome }}</td>
+                <td>{{ produto.categoria or '-' }}</td>
+                <td>{{ produto.estoque_atual }}</td>
+                <td>{{ produto.estoque_minimo }}</td>
+                <td>R$ {{ "%.2f"|format(produto.valor_unitario or 0) }}</td>
+                <td>R$ {{ "%.2f"|format((produto.estoque_atual or 0) * (produto.valor_unitario or 0)) }}</td>
+                <td>
+                    {% if produto.estoque_atual <= produto.estoque_minimo %}
+                        <span class="status-baixo">BAIXO</span>
+                    {% elif produto.estoque_atual <= produto.estoque_minimo * 2 %}
+                        <span class="status-atencao">ATENÇÃO</span>
+                    {% else %}
+                        <span class="status-ok">OK</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td colspan="6" style="text-align: right;">TOTAL EM ESTOQUE:</td>
+                <td colspan="2">R$ {{ "%.2f"|format(valor_total_estoque) }}</td>
+            </tr>
+        </tfoot>
+    </table>
+    
+    <div class="rodape">
+        Relatório gerado automaticamente pelo Sistema de Estoque em {{ data_geracao }}
+    </div>
+</body>
+</html>

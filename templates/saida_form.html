@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Nova Saída de Produtos</h2>
+
+<form method="POST" id="formSaida">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="setor" class="form-label">Setor *</label>
+                <input type="text" class="form-control" id="setor" name="setor" required>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="observacao" class="form-label">Observação</label>
+                <input type="text" class="form-control" id="observacao" name="observacao">
+            </div>
+        </div>
+    </div>
+    
+    <h5 class="mt-4">Itens da Saída</h5>
+    <div id="itens-container">
+        <div class="row item-saida mb-3">
+            <div class="col-md-6">
+                <select class="form-control produto-select" name="produto_id[]" required>
+                    <option value="">Selecione um produto</option>
+                    {% for produto in produtos %}
+                        <option value="{{ produto.id }}" data-estoque="{{ produto.estoque_atual }}">
+                            {{ produto.nome }} (Estoque: {{ produto.estoque_atual }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <input type="number" class="form-control" name="quantidade[]" placeholder="Quantidade" min="1" required>
+            </div>
+            <div class="col-md-2">
+                <button type="button" class="btn btn-danger btn-remover-item" onclick="removerItem(this)">
+                    <i class="bi bi-x-circle"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <button type="button" class="btn btn-success mt-2" onclick="adicionarItem()">
+        <i class="bi bi-plus-circle"></i> Adicionar Item
+    </button>
+    
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> Confirmar Saída
+        </button>
+        <a href="{{ url_for('listar_saidas') }}" class="btn btn-secondary">
+            <i class="bi bi-x-lg"></i> Cancelar
+        </a>
+    </div>
+</form>
+
+<script>
+function adicionarItem() {
+    const container = document.getElementById('itens-container');
+    const template = container.querySelector('.item-saida').cloneNode(true);
+    template.querySelectorAll('input').forEach(input => input.value = '');
+    template.querySelector('select').selectedIndex = 0;
+    container.appendChild(template);
+}
+
+function removerItem(btn) {
+    const container = document.getElementById('itens-container');
+    if (container.querySelectorAll('.item-saida').length > 1) {
+        btn.closest('.item-saida').remove();
+    } else {
+        alert('Deve haver pelo menos um item.');
+    }
+}
+</script>
+{% endblock %}

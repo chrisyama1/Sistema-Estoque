@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Nova Entrada de Produtos</h2>
+
+<form method="POST" id="formEntrada">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="numero_nota" class="form-label">Número da Nota Fiscal *</label>
+                <input type="text" class="form-control" id="numero_nota" name="numero_nota" required>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="fornecedor_id" class="form-label">Fornecedor</label>
+                <select class="form-control" id="fornecedor_id" name="fornecedor_id">
+                    <option value="">Selecione um fornecedor</option>
+                    {% for fornecedor in fornecedores %}
+                        <option value="{{ fornecedor.id }}">{{ fornecedor.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <h5 class="mt-4">Itens da Entrada</h5>
+    <div id="itens-container">
+        <div class="row item-entrada mb-3">
+            <div class="col-md-5">
+                <select class="form-control produto-select" name="produto_id[]" required>
+                    <option value="">Selecione um produto</option>
+                    {% for produto in produtos %}
+                        <option value="{{ produto.id }}">{{ produto.nome }} (Estoque: {{ produto.estoque_atual }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input type="number" class="form-control" name="quantidade[]" placeholder="Quantidade" min="1" required>
+            </div>
+            <div class="col-md-3">
+                <input type="number" step="0.01" class="form-control" name="valor_unitario[]" placeholder="Valor Unitário" min="0" required>
+            </div>
+            <div class="col-md-1">
+                <button type="button" class="btn btn-danger btn-remover-item" onclick="removerItem(this)">
+                    <i class="bi bi-x-circle"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <button type="button" class="btn btn-success mt-2" onclick="adicionarItem()">
+        <i class="bi bi-plus-circle"></i> Adicionar Item
+    </button>
+    
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> Confirmar Entrada
+        </button>
+        <a href="{{ url_for('listar_entradas') }}" class="btn btn-secondary">
+            <i class="bi bi-x-lg"></i> Cancelar
+        </a>
+    </div>
+</form>
+
+<script>
+function adicionarItem() {
+    const container = document.getElementById('itens-container');
+    const template = container.querySelector('.item-entrada').cloneNode(true);
+    template.querySelectorAll('input').forEach(input => input.value = '');
+    template.querySelector('select').selectedIndex = 0;
+    container.appendChild(template);
+}
+
+function removerItem(btn) {
+    const container = document.getElementById('itens-container');
+    if (container.querySelectorAll('.item-entrada').length > 1) {
+        btn.closest('.item-entrada').remove();
+    } else {
+        alert('Deve haver pelo menos um item.');
+    }
+}
+</script>
+{% endblock %}

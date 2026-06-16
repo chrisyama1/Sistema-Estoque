@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Dashboard</h2>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total Produtos</h5>
+                <h2>{{ total_produtos }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Entradas</h5>
+                <h2>{{ total_entradas }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Saídas</h5>
+                <h2>{{ total_saidas }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white {% if produtos_baixos > 0 %}bg-danger{% else %}bg-secondary{% endif %} mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Estoque Baixo</h5>
+                <h2>{{ produtos_baixos }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Últimas Entradas</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for entrada in ultimas_entradas %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between">
+                                <span><strong>ID: {{ entrada.id }}</strong></span>
+                                <span>{{ entrada.data_entrada.strftime('%d/%m/%Y %H:%M') }}</span>
+                            </div>
+                            <small>
+                                Nota: {{ entrada.numero_nota }} | 
+                                Itens: {{ entrada.itens|length }} | 
+                                Total: R$ {{ "%.2f"|format(entrada.total or 0) }}
+                            </small>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Nenhuma entrada registrada</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Últimas Saídas</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for saida in ultimas_saidas %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between">
+                                <span><strong>ID: {{ saida.id }}</strong></span>
+                                <span>{{ saida.data_saida.strftime('%d/%m/%Y %H:%M') }}</span>
+                            </div>
+                            <small>
+                                Setor: {{ saida.setor }} | 
+                                Itens: {{ saida.itens|length }} | 
+                                Usuário: {{ saida.usuario.nome if saida.usuario else 'Desconhecido' }}
+                            </small>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Nenhuma saída registrada</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
